@@ -55,8 +55,7 @@ function TasasPage() {
   const rows = (data ?? []).filter(
     (c) =>
       !q ||
-      c.name.toLowerCase().includes(q.toLowerCase()) ||
-      (c.country ?? "").toLowerCase().includes(q.toLowerCase()),
+      c.name.toLowerCase().includes(q.toLowerCase())
   );
 
   return (
@@ -99,9 +98,6 @@ function TasasPage() {
                 {rows.map((c) => (
                   <tr key={c.id} className={c.is_active ? "" : "opacity-50"}>
                     <td className="px-2 py-3 font-medium">
-                      {c.country && (
-                        <div className="text-xs text-muted-foreground">{c.country}</div>
-                      )}
                       {c.deposit_account_id ? (
                         <a
                           href={`/cuentas?q=${encodeURIComponent(c.name ?? "")}#${c.deposit_account_id}`}
@@ -114,7 +110,7 @@ function TasasPage() {
                       )}
                     </td>
                     <td className="px-2 py-2 text-left tabular-nums">
-                      {formatPrice(Number(c.buy_price))}cup
+                      {formatPrice(Number(c.buy_price))}CUP
                     </td>
                     <td className="px-1 py-2 text-xs text-center text-muted-foreground">
                       {c.notes}
