@@ -21,9 +21,8 @@ export const listCurrencies = createServerFn({ method: "GET" })
 const currencyInput = z.object({
   id: z.string().uuid().optional(),
   name: z.string().trim().min(1).max(100),
-  country: z.string().trim().max(80).nullable().optional(),
   deposit_account_id: z.string().uuid().nullable().optional(),
-  buy_price: z.number().nonnegative(),
+  buy_price: z.number().nonnegative().optional(),
   notes: z.string().trim().max(500).nullable().optional(),
   is_active: z.boolean().optional(),
   sort_order: z.number().int().optional(),

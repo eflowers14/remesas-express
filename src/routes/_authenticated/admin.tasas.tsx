@@ -83,7 +83,7 @@ function AdminTasasPage() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!newName.trim()) return;
-          upsert.mutate({ name: newName.trim(), buy_price: 0});
+          upsert.mutate({ name: newName.trim(), buy_price: 0 });
           setNewName("");
         }}
       >
@@ -102,7 +102,6 @@ function AdminTasasPage() {
           <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
             <tr>
               <th className="px-3 py-2">Nombre</th>
-              <th className="px-3 py-2">País</th>
               <th className="px-3 py-2">Compra</th>
               <th className="px-3 py-2">Notas</th>
               <th className="px-3 py-2">Cuenta de depósito</th>
@@ -141,8 +140,8 @@ type EditableRowProps = {
 
 function EditableRow({ row, accounts, onSave, onDelete }: EditableRowProps) {
   const [name, setName] = useState(row.name);
-  const [country, setCountry] = useState(row.country ?? "");
-  const [buy, setBuy] = useState(String(row.buy_price ?? 0) + "CUP");
+  const [buy, setBuy] = useState(String(row.buy_price ?? 0));
+  const [buyEdited, setBuyEdited] = useState(false);
   const [notes, setNotes] = useState(row.notes ?? "");
   const [accountId, setAccountId] = useState(row.deposit_account_id ?? "none");
   return (
@@ -150,11 +149,16 @@ function EditableRow({ row, accounts, onSave, onDelete }: EditableRowProps) {
       <td className="px-2 py-1">
         <Input value={name} onChange={(e) => setName(e.target.value)} />
       </td>
-      <td className="px-2 py-1">
-        <Input value={country} onChange={(e) => setCountry(e.target.value)} />
-      </td>
       <td className="px-2 py-1 w-28">
-        <Input type="number" step="0.0001" value={buy} onChange={(e) => setBuy(e.target.value)} />
+        <Input
+          type="number"
+          step="0.1"
+          value={buy}
+          onChange={(e) => {
+            setBuy(e.target.value);
+            setBuyEdited(true);
+          }}
+        />
       </td>
       <td className="px-2 py-1">
         <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
@@ -177,16 +181,19 @@ function EditableRow({ row, accounts, onSave, onDelete }: EditableRowProps) {
       <td className="px-2 py-1 whitespace-nowrap">
         <Button
           size="sm"
-          onClick={() =>
+          onClick={() => {
+            if (buyEdited && buy.trim() === "") {
+              toast.error("El precio no puede estar vacío");
+              return;
+            }
             onSave({
               id: row.id,
               name,
-              country: country || null,
-              buy_price: Number(buy) || 0,
+              ...(buyEdited ? { buy_price: Number(buy) } : {}),
               notes: notes || null,
               deposit_account_id: accountId === "none" ? null : accountId,
-            })
-          }
+            });
+          }}
         >
           <Save className="h-4 w-4" />
         </Button>
